@@ -145,31 +145,28 @@ def do_move(direction):
 
 # ─────────────────────────── 렌더링 ───────────────────────────
 def render_board(board):
-    cell = """
-        <div style="
-            background:{bg}; color:{fg};
-            width:100%; aspect-ratio:1/1;
-            display:flex; align-items:center; justify-content:center;
-            border-radius:8px; font-size:1.9rem; font-weight:700;
-            font-family:'Clear Sans','Segoe UI',sans-serif;">
-            {val}
-        </div>
-    """
+    # 한 줄로 압축된 HTML — 줄바꿈/들여쓰기가 있으면 마크다운이 코드블록으로 오인해
+    # <div> 태그가 그대로 텍스트로 노출되므로 공백 없이 생성한다.
+    cell_tpl = (
+        '<td style="padding:5px;width:25%">'
+        '<div style="background:{bg};color:{fg};width:100%;aspect-ratio:1/1;'
+        'display:flex;align-items:center;justify-content:center;border-radius:8px;'
+        "font-size:1.9rem;font-weight:700;"
+        'font-family:Clear Sans,Segoe UI,sans-serif">{val}</div></td>'
+    )
     rows_html = ""
     for row in board:
         cells = ""
         for v in row:
             bg, fg = TILE_COLORS.get(v, DEFAULT_COLOR)
-            cells += f'<td style="padding:5px;width:25%;">{cell.format(bg=bg, fg=fg, val=v if v else "")}</td>'
+            cells += cell_tpl.format(bg=bg, fg=fg, val=v if v else "")
         rows_html += f"<tr>{cells}</tr>"
-    html = f"""
-        <div style="background:#bbada0;padding:8px;border-radius:12px;max-width:420px;">
-            <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
-                {rows_html}
-            </table>
-        </div>
-    """
-    st.markdown(html, unsafe_allow_html=True)
+    html = (
+        '<div style="background:#bbada0;padding:8px;border-radius:12px;max-width:420px">'
+        '<table style="width:100%;border-collapse:collapse;table-layout:fixed">'
+        f"{rows_html}</table></div>"
+    )
+    st.html(html)
 
 
 def main():
